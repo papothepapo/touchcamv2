@@ -1,37 +1,82 @@
-# Project Sistine
+# TouchCam
 
-![Sistine * 3/2](splash.png)
+TouchCam is a modernized Python 3 runtime for Project Sistine. It keeps the
+original mirror-plus-webcam idea, but wraps it in a small native setup and
+settings app instead of the old OpenCV window and Python 2 scripts.
 
-We turned a MacBook into a touchscreen using only $1 of hardware and a little bit of computer vision. The proof-of-concept, dubbed “Project Sistine” after our [recreation](https://www.anishathalye.com/media/2018/04/03/thumbnail.jpg) of the famous [painting](https://en.wikipedia.org/wiki/The_Creation_of_Adam) in the Sistine Chapel, was prototyped by [Anish Athalye](https://www.anishathalye.com/), [Kevin Kwok](https://twitter.com/antimatter15), [Guillermo Webster](https://twitter.com/biject), and [Logan Engstrom](https://github.com/lengstrom) in about 16 hours.
+The app uses OpenCV for camera frames, NumPy for the homography math, Tkinter
+for a lightweight desktop UI, and PyAutoGUI for opt-in pointer events. It does
+not install, remove, or edit Windows camera filters.
 
-## Basic Principle
+## Install on Windows
 
-The basic principle behind Sistine is simple. Surfaces viewed from an angle tend to look shiny, and you can tell if a finger is touching the surface by checking if it’s touching its own reflection.
+From PowerShell in this folder:
 
-![Hover versus touch](https://www.anishathalye.com/media/2018/04/03/explanation.png)
+```powershell
+.\Install-TouchCam.ps1
+```
 
-Kevin, back in middle school, noticed this phenomenon and built [ShinyTouch](https://antimatter15.com/project/shinytouch/), utilizing an external webcam to build a touch input system requiring virtually no setup. We wanted to see if we could miniaturize the idea and make it work without an external webcam. Our idea was to retrofit a small mirror in front of a MacBook’s built-in webcam, so that the webcam would be looking down at the computer screen at a sharp angle. The camera would be able to see fingers hovering over or touching the screen, and we’d be able to translate the video feed into touch events using computer vision.
+Then launch:
 
-(Read the rest of our blog post, including a video demo and a high-level explanation of the algorithm, [here](https://www.anishathalye.com/2018/04/03/macbook-touchscreen/))
+```powershell
+.\TouchCam.cmd
+```
 
-## Installation (with Homebrew Python)
+The installer creates a local `.venv`, installs the Python dependencies there,
+and creates a launcher in this repo. To also create a desktop shortcut:
 
-* First, make sure you have [Mac Homebrew](https://brew.sh/) installed on your computer. If not, you can install it by running `/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"`
+```powershell
+.\Install-TouchCam.ps1 -DesktopShortcut
+```
 
-* Install Python 2 via Homebrew with `brew install python2`
+## Run Without the Launcher
 
-* Install OpenCV 3 via Homebrew with `brew install opencv3`
+```powershell
+.\.venv\Scripts\python.exe -m touchcam
+```
 
-* Install PyObjC via Pip with `pip2 install pyobjc`
+Old entrypoints still work after installation:
 
-## Running
+```powershell
+.\.venv\Scripts\python.exe sistine.py
+.\.venv\Scripts\python.exe sistine_windows.py
+```
 
-Run `python2 sistine.py`
+## Setup Flow
 
-## License
+1. Start the camera.
+2. Adjust camera index, resolution, mirror mode, and detection thresholds until
+   the preview sees a fingertip clearly.
+3. Click Calibrate. A full-screen overlay walks through seven points and saves a
+   camera-to-screen transform in `%APPDATA%\TouchCam\calibration.json`.
+4. Enable Pointer control only after calibration is ready.
 
-Copyright (c) 2016-2018 Anish Athalye, Kevin Kwok, Guillermo Webster, and Logan
-Engstrom. Released under the MIT License. See [LICENSE.md][license] for
-details.
+Pointer control is intentionally off by default. Pressing Escape cancels
+calibration. PyAutoGUI fail-safe remains enabled, so moving the pointer to a
+screen corner can abort PyAutoGUI actions.
 
-[license]: LICENSE.md
+## Verification
+
+Non-hardware checks:
+
+```powershell
+.\.venv\Scripts\python.exe -m touchcam --self-test
+```
+
+The self-test validates the homography math, settings round-trip, and OpenCV
+segmentation path. A real mirror and camera angle are still required to verify
+touch accuracy.
+
+## Optional Standalone Build
+
+```powershell
+.\Build-TouchCam.ps1
+```
+
+The standalone app is written to `dist\TouchCam\TouchCam.exe`.
+
+## Original Project
+
+Project Sistine was prototyped by Anish Athalye, Kevin Kwok, Guillermo Webster,
+and Logan Engstrom. This repo still carries the original MIT license and demo
+assets.

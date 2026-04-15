@@ -2,3 +2,11 @@
 *.pyc
 *.pickle
 *.mov
+__pycache__/
+.venv/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+*.spec
+TouchCam.cmd

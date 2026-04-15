@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "touchcam-sistine"
+version = "0.2.0"
+description = "A modern lightweight GUI runtime for Project Sistine touchscreen experiments."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Project Sistine contributors" }
+]
+dependencies = [
+  "numpy>=1.26",
+  "opencv-python>=4.9,<5",
+  "Pillow>=10",
+  "PyAutoGUI>=0.9.54"
+]
+
+[project.scripts]
+touchcam = "touchcam.__main__:main"
+
+[tool.setuptools]
+packages = ["touchcam"]

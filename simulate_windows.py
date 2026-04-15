@@ -1,8 +1,4 @@
-import pyautogui 
+from simulate import mousedown, mousemove, mouseup
 
-def mousemove(posx,posy):
-    pyautogui.moveTo(posx,posy)
-def mousedown(posx,posy):
-    pyautogui.mouseDown(posx,posy)
-def mouseup(posx,posy):
-    pyautogui.mouseUp(posx,posy)
+
+__all__ = ["mousedown", "mousemove", "mouseup"]

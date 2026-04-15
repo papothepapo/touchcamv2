@@ -1,0 +1,97 @@
+name: Build Executables
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            label: windows-x64
+            artifact_name: TouchCam-windows-x64
+            archive_format: zip
+          - os: macos-14
+            label: macos-arm64
+            artifact_name: TouchCam-macos-arm64
+            archive_format: tar.gz
+          - os: macos-13
+            label: macos-x64
+            artifact_name: TouchCam-macos-x64
+            archive_format: tar.gz
+          - os: ubuntu-22.04
+            label: linux-x64
+            artifact_name: TouchCam-linux-x64
+            archive_format: tar.gz
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk libxtst6 scrot xclip xsel
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+
+      - name: Self-test
+        run: python -m touchcam --self-test
+
+      - name: Build executable
+        run: python -m PyInstaller --noconfirm --windowed --name TouchCam --collect-all pyautogui --collect-all cv2 touchcam_launcher.py
+
+      - name: Package archive
+        run: python scripts/package_artifact.py --source dist/TouchCam --name ${{ matrix.artifact_name }} --format ${{ matrix.archive_format }} --output dist-artifacts
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: dist-artifacts/${{ matrix.artifact_name }}*
+          if-no-files-found: error
+
+  release:
+    name: Publish Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-artifacts/*
+          generate_release_notes: true

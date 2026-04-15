@@ -75,6 +75,25 @@ touch accuracy.
 
 The standalone app is written to `dist\TouchCam\TouchCam.exe`.
 
+## CI/CD Executable Builds
+
+GitHub Actions now builds executables for all supported desktop platforms:
+
+- `windows-x64`
+- `macos-arm64`
+- `macos-x64`
+- `linux-x64`
+
+Workflow file:
+
+- `.github/workflows/build-executables.yml`
+
+Behavior:
+
+1. On pull requests and pushes to `master`, CI builds and uploads per-platform artifacts.
+2. On tags matching `v*` (for example `v0.3.0`), CD builds all artifacts and publishes a GitHub Release with attached archives.
+3. You can also run it manually from the Actions tab with `workflow_dispatch`.
+
 ## Original Project
 
 Project Sistine was prototyped by Anish Athalye, Kevin Kwok, Guillermo Webster,

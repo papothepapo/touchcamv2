@@ -26,18 +26,22 @@ jobs:
             label: windows-x64
             artifact_name: TouchCam-windows-x64
             archive_format: zip
+            build_output: dist/TouchCam
           - os: macos-14
             label: macos-arm64
             artifact_name: TouchCam-macos-arm64
             archive_format: tar.gz
+            build_output: dist/TouchCam.app
           - os: macos-13
             label: macos-x64
             artifact_name: TouchCam-macos-x64
             archive_format: tar.gz
+            build_output: dist/TouchCam.app
           - os: ubuntu-22.04
             label: linux-x64
             artifact_name: TouchCam-linux-x64
             archive_format: tar.gz
+            build_output: dist/TouchCam
 
     steps:
       - name: Checkout
@@ -66,7 +70,7 @@ jobs:
         run: python -m PyInstaller --noconfirm --windowed --name TouchCam --collect-all pyautogui --collect-all cv2 touchcam_launcher.py
 
       - name: Package archive
-        run: python scripts/package_artifact.py --source dist/TouchCam --name ${{ matrix.artifact_name }} --format ${{ matrix.archive_format }} --output dist-artifacts
+        run: python scripts/package_artifact.py --source ${{ matrix.build_output }} --name ${{ matrix.artifact_name }} --format ${{ matrix.archive_format }} --output dist-artifacts
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

@@ -304,13 +304,11 @@ class TouchProcessor:
             pointer.release()
         self._mouse_is_down = False
 
-    def process(
-        self,
-        frame: np.ndarray,
-        pointer_enabled: bool = False,
-        pointer: object | None = None,
-    ) -> ProcessedFrame:
-        started = time.perf_counter()
+    def reset_tracking_state(self, pointer: object | None = None) -> None:
+        self.release_pointer(pointer)
+        self._last_screen_point = None
+
+    def inspect(self, frame: np.ndarray) -> tuple[np.ndarray, Detection | None, str]:
         if self.settings.flip_horizontal:
             frame = cv2.flip(frame, 1)
 
@@ -321,12 +319,21 @@ class TouchProcessor:
             draw_frame = frame.copy()
 
         detection = detect_touch(segmented, self.settings, draw_frame)
-        screen_point: tuple[int, int] | None = None
         status = "Waiting for finger"
-
         if detection is not None:
             cv2.circle(draw_frame, (detection.x, detection.y), CIRCLE_RADIUS, PURPLE, -1)
             status = "Touch" if detection.is_touch else "Hover"
+        return draw_frame, detection, status
+
+    def process(
+        self,
+        frame: np.ndarray,
+        pointer_enabled: bool = False,
+        pointer: object | None = None,
+    ) -> ProcessedFrame:
+        started = time.perf_counter()
+        draw_frame, detection, status = self.inspect(frame)
+        screen_point: tuple[int, int] | None = None
 
         if detection is not None and self.homography is not None:
             sx, sy = apply_transform(detection.x, detection.y, self.homography)
